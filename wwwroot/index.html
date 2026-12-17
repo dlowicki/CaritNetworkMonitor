@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Carit Network Monitor</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="live.css">
+
+    <script src="dashboard.js" defer></script>
+    <script src="history.js" defer></script>
+    <script src="incidents.js" defer></script>
+    <script src="live.js" defer></script>
+    <script src="export.js" defer></script>
+    <script src="retention.js" defer></script>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">CN</div>
+            <div>
+                <strong>CARIT</strong>
+                <small>Network Monitor</small>
+            </div>
+        </div>
+
+        <nav>
+            <a href="#live-monitor">Live-Monitor</a>
+            <a href="#overview">Übersicht</a>
+            <a href="#targets">Überwachungsziele</a>
+            <a href="#events">Diagnosehistorie</a>
+            <a href="#history">Historische Analyse</a>
+            <a href="#incident-history">Störungshistorie</a>
+            <a href="#data-export">Datenexport</a>
+            <a href="#database-management">Datenbankverwaltung</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            Carit GmbH
+            <span id="version"></span>
+        </div>
+    </aside>
+
+    <main>
+        <header class="topbar">
+            <div>
+                <h1>Netzwerkübersicht</h1>
+                <p id="location">Lade Konfiguration...</p>
+            </div>
+
+            <div class="live-status" id="live-status">
+                Verbinde...
+            </div>
+        </header>
+
+            <section id="live-monitor" class="cnm-live">
+
+    <div class="cnm-live-header">
+
+        <div>
+            <h2>Live-Monitor</h2>
+            <p>Aktueller Zustand der Netzwerkverbindung</p>
+        </div>
+
+        <div class="cnm-runtime">
+
+            <span class="cnm-runtime-label">
+                Monitor-Laufzeit
+            </span>
+
+            <strong id="cnm-uptime">
+                --:--:--
+            </strong>
+
+            <span id="cnm-runtime-mode">
+                Wird ermittelt...
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="cnm-status-grid">
+
+        <article class="cnm-status-card"
+                 data-monitor-group="LAN"
+                 data-state="unknown">
+
+            <div class="cnm-status-top">
+                <span>LAN</span>
+                <span class="cnm-status-dot"></span>
+            </div>
+
+            <strong class="cnm-group-status">
+                Unbekannt
+            </strong>
+
+            <span class="cnm-group-description">
+                Lokales Netzwerk
+            </span>
+
+        </article>
+
+        <article class="cnm-status-card"
+                 data-monitor-group="WAN"
+                 data-state="unknown">
+
+            <div class="cnm-status-top">
+                <span>WAN</span>
+                <span class="cnm-status-dot"></span>
+            </div>
+
+            <strong class="cnm-group-status">
+                Unbekannt
+            </strong>
+
+            <span class="cnm-group-description">
+                Internetverbindung
+            </span>
+
+        </article>
+
+        <article class="cnm-status-card"
+                 data-monitor-group="DNS"
+                 data-state="unknown">
+
+            <div class="cnm-status-top">
+                <span>DNS</span>
+                <span class="cnm-status-dot"></span>
+            </div>
+
+            <strong class="cnm-group-status">
+                Unbekannt
+            </strong>
+
+            <span class="cnm-group-description">
+                Namensauflösung
+            </span>
+
+        </article>
+
+        <article class="cnm-status-card"
+                 data-monitor-group="HTTPS"
+                 data-state="unknown">
+
+            <div class="cnm-status-top">
+                <span>HTTPS</span>
+                <span class="cnm-status-dot"></span>
+            </div>
+
+            <strong class="cnm-group-status">
+                Unbekannt
+            </strong>
+
+            <span class="cnm-group-description">
+                Webverbindungen
+            </span>
+
+        </article>
+
+    </div>
+
+    <div class="cnm-live-chart-card">
+
+        <div class="cnm-chart-header">
+
+            <div>
+                <h3>Live-Latenz</h3>
+
+                <p>
+                    Beobachtete Ping-Werte der letzten
+                    10 Minuten
+                </p>
+            </div>
+
+            <div class="cnm-chart-target">
+
+                <label for="cnm-live-target">
+                    Überwachungsziel
+                </label>
+
+                <select id="cnm-live-target"></select>
+
+            </div>
+
+        </div>
+
+        <div class="cnm-latency-grid">
+
+            <div class="cnm-latency-metric">
+                <span>Aktuell</span>
+                <strong id="cnm-latency-current">—</strong>
+            </div>
+
+            <div class="cnm-latency-metric">
+                <span>Durchschnitt</span>
+                <strong id="cnm-latency-average">—</strong>
+            </div>
+
+            <div class="cnm-latency-metric">
+                <span>Maximum</span>
+                <strong id="cnm-latency-maximum">—</strong>
+            </div>
+
+        </div>
+
+        <div id="cnm-latency-chart"
+             class="cnm-chart-container">
+        </div>
+
+        <p id="cnm-live-message"
+           class="cnm-live-message">
+            Warte auf Messwerte...
+        </p>
+
+    </div>
+
+</section>
+
+        <section id="overview">
+            <div class="diagnosis unknown"
+                 id="diagnosis"
+                 aria-live="polite">
+                <small>Aktuelle Netzwerkdiagnose</small>
+                <h2 id="diagnosis-code">
+                    Warte auf Messwerte
+                </h2>
+                <p id="diagnosis-description"></p>
+            </div>
+
+            <div class="metrics" id="metrics"></div>
+
+            <div class="quality card">
+                <h3>Netzwerkqualität</h3>
+                <p id="quality">Noch keine Messwerte.</p>
+            </div>
+        </section>
+
+        <section class="card" id="targets">
+            <h2>Überwachungsziele</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ziel</th>
+                            <th>Typ</th>
+                            <th>Adresse</th>
+                            <th>Status</th>
+                            <th>Antwortzeit</th>
+                            <th>Letzte Messung</th>
+                            <th>Ergebnis</th>
+                        </tr>
+                    </thead>
+                    <tbody id="targets-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card" id="history">
+
+    <div class="history-heading">
+        <h2>Historische Netzwerkanalyse</h2>
+
+        <div class="history-controls">
+
+            <label>
+                Überwachungsziel
+                <select id="history-target"></select>
+            </label>
+
+            <label>
+                Zeitraum
+                <select id="history-period">
+                    <option value="1">Letzte Stunde</option>
+                    <option value="6">Letzte 6 Stunden</option>
+                    <option value="24">Letzte 24 Stunden</option>
+                    <option value="168">Letzte 7 Tage</option>
+                </select>
+            </label>
+
+            <button type="button" id="history-refresh">
+                Aktualisieren
+            </button>
+        </div>
+    </div>
+
+    <p id="history-status" aria-live="polite">
+        Historische Messwerte werden geladen...
+    </p>
+
+    <div class="metrics" id="history-metrics"></div>
+
+        <div class="history-chart">
+            <h3>Antwortzeitverlauf</h3>
+
+            <div id="latency-chart"></div>
+        </div>
+
+        <div class="history-chart">
+            <h3 id="loss-heading">Paketverlust / Fehlerquote</h3>
+
+            <div id="loss-chart"></div>
+        </div>
+
+        <div class="history-chart" id="jitter-section">
+            <h3>Jitter – RTT-Schwankungen</h3>
+
+            <div id="jitter-chart"></div>
+        </div>
+
+        <div class="history-chart">
+            <h3>Diagnoseereignisse im gewählten Zeitraum</h3>
+
+            <p>Standortweite Diagnosen, nicht nur für das ausgewählte Ziel.</p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Beginn</th>
+                            <th>Diagnose</th>
+                            <th>Beschreibung</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="history-events"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+            <section class="card" id="events">
+                <h2>Letzte Diagnoseereignisse</h2>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Beginn</th>
+                                <th>Diagnose</th>
+                                <th>Beschreibung</th>
+                                <th>Dauer</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="events-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="incident-history" class="incident-history">
+
+        <div class="incident-heading">
+            <h2>Störungshistorie</h2>
+
+            <p>
+                Auswertung erkannter Netzwerkstörungen
+                und einzelner Überwachungsausfälle.
+            </p>
+        </div>
+
+        <div class="incident-filters">
+
+            <div class="incident-filter">
+                <label for="incident-kind">
+                    Überwachungsart
+                </label>
+
+                <select id="incident-kind">
+                    <option value="diagnosis">
+                        Netzwerkdiagnose
+                    </option>
+                    <option value="ping">
+                        Ping-Ausfälle
+                    </option>
+                </select>
+            </div>
+
+            <div class="incident-filter">
+                <label for="incident-period">
+                    Zeitraum
+                </label>
+
+                <select id="incident-period">
+                    <option value="1">
+                        Letzte 24 Stunden
+                    </option>
+                    <option value="7">
+                        Letzte 7 Tage
+                    </option>
+                    <option value="30">
+                        Letzte 30 Tage
+                    </option>
+                    <option value="90">
+                        Letzte 90 Tage
+                    </option>
+                </select>
+            </div>
+
+            <div class="incident-filter">
+                <label for="incident-code">
+                    Störungsart
+                </label>
+
+                <select id="incident-code">
+                    <option value="">
+                        Alle Störungen
+                    </option>
+                    <option value="*">
+                        Alle Zustände
+                    </option>
+                </select>
+            </div>
+
+            <div class="incident-filter">
+                <label for="incident-status">
+                    Status
+                </label>
+
+                <select id="incident-status">
+                    <option value="">Alle Status</option>
+                    <option value="OPEN">Laufend</option>
+                    <option value="CLOSED">Abgeschlossen</option>
+                    <option value="INTERRUPTED">Unterbrochen</option>
+                </select>
+            </div>
+
+            <button id="incident-refresh"
+                    class="incident-button"
+                    type="button">
+                Aktualisieren
+            </button>
+
+        </div>
+
+        <p id="incident-message"
+        class="incident-message"
+        role="status">
+            Störungshistorie wird geladen...
+        </p>
+
+        <div class="incident-table-wrapper">
+
+            <table class="incident-table">
+
+                <thead>
+                    <tr>
+                        <th>Beginn</th>
+                        <th>Störungsart</th>
+                        <th>Beschreibung</th>
+                        <th>Ende</th>
+                        <th>Dauer</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody id="incident-table-body">
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="incident-pagination">
+
+            <button id="incident-previous"
+                    class="incident-button"
+                    type="button"
+                    disabled>
+                Zurück
+            </button>
+
+            <span id="incident-page">Seite 1</span>
+
+            <button id="incident-next"
+                    class="incident-button"
+                    type="button"
+                    disabled>
+                Weiter
+            </button>
+
+        </div>
+
+    </section>
+
+
+<section id="data-export" class="export-panel">
+
+    <div class="export-heading">
+        <h2>Datenexport</h2>
+
+        <p>
+            Messwerte und Störungsprotokolle
+            als CSV-Datei exportieren.
+        </p>
+    </div>
+
+    <div class="export-filters">
+
+        <div class="export-field">
+
+            <label for="export-kind">
+                Datentyp
+            </label>
+
+            <select id="export-kind">
+                <option value="ping">
+                    Ping-Messwerte
+                </option>
+
+                <option value="dns">
+                    DNS-Messwerte
+                </option>
+
+                <option value="https">
+                    HTTPS-Messwerte
+                </option>
+
+                <option value="quality">
+                    Verbindungsqualität
+                </option>
+
+                <option value="diagnosis">
+                    Netzwerkdiagnosen
+                </option>
+
+                <option value="incidents">
+                    Ping-Ausfälle
+                </option>
+            </select>
+
+        </div>
+
+        <div class="export-field">
+
+            <label for="export-from">
+                Von
+            </label>
+
+            <input id="export-from"
+                   type="datetime-local">
+
+        </div>
+
+        <div class="export-field">
+
+            <label for="export-to">
+                Bis
+            </label>
+
+            <input id="export-to"
+                   type="datetime-local">
+
+        </div>
+
+        <button id="export-button"
+                class="incident-button"
+                type="button">
+
+            CSV exportieren
+
+        </button>
+
+    </div>
+
+    <p id="export-message"
+       class="export-message"
+       role="status">
+
+        Zeitstempel werden in UTC exportiert.
+
+    </p>
+
+</section>
+
+
+<section id="database-management"
+         class="export-panel">
+
+    <div class="retention-heading">
+
+        <div>
+            <h2>Datenbankverwaltung</h2>
+
+            <p>
+                Speicherverbrauch und automatische
+                Datenbankbereinigung
+            </p>
+        </div>
+
+        <span id="retention-mode"
+              class="retention-badge">
+
+            Unbekannt
+
+        </span>
+
+    </div>
+
+    <div class="retention-metrics">
+
+        <div class="cnm-latency-metric">
+
+            <span>Gesamter SQLite-Speicher</span>
+
+            <strong id="retention-total-size">
+                —
+            </strong>
+
+        </div>
+
+        <div class="cnm-latency-metric">
+
+            <span>Datenbankdatei</span>
+
+            <strong id="retention-db-size">
+                —
+            </strong>
+
+        </div>
+
+        <div class="cnm-latency-metric">
+
+            <span>WAL-Datei</span>
+
+            <strong id="retention-wal-size">
+                —
+            </strong>
+
+        </div>
+
+        <div class="cnm-latency-metric">
+
+            <span>Letzter Durchlauf</span>
+
+            <strong id="retention-last-run">
+                —
+            </strong>
+
+        </div>
+
+    </div>
+
+    <div class="incident-table-wrapper">
+
+        <table class="incident-table">
+
+            <thead>
+                <tr>
+                    <th>Datentyp</th>
+                    <th>Aufbewahrung</th>
+                    <th>Betroffene Datensätze</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="retention-table-body">
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p id="retention-message"
+       class="export-message"
+       role="status">
+
+        Datenbankinformationen werden geladen...
+
+    </p>
+
+</section>
+
+        <footer>
+            Aktualisiert alle 5 Sekunden ·
+            <span id="last-update">Noch nicht aktualisiert</span>
+        </footer>
+    </main>
+
+</body>
+</html>

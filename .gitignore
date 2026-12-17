@@ -1,0 +1,40 @@
+# .NET Build-Dateien
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+artifacts/
+
+# Entwicklungsumgebung
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# SQLite-Datenbanken
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Laufzeitdaten
+[Dd]ata/
+[Ll]ogs/
+*.log
+
+# Lokale Konfiguration
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Local.json
+.env
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Zertifikate und Schlüssel
+*.pfx
+*.p12
+*.key
